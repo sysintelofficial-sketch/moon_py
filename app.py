@@ -1,23 +1,25 @@
-import streamlit as st
-import pandas as pd
-import os
 import io
+import os
+import pandas as pd
+import streamlit as st
 
 # --- Page Configuration ---
 st.set_page_config(
     page_title="System Intelligence | 30-Sec Load Ranking",
     layout="wide",
-    initial_sidebar_state="collapsed"
+    initial_sidebar_state="collapsed",
 )
 
 # --- Session State for Dashboard Visibility ---
-if 'show_dashboard' not in st.session_state:
+if "show_dashboard" not in st.session_state:
     st.session_state.show_dashboard = False
+
 
 def toggle_dashboard():
     st.session_state.show_dashboard = not st.session_state.show_dashboard
 
-# --- Custom CSS: Exact Image Replica & Full Responsiveness ---
+
+# --- Custom CSS: Clean White Theme & Full Responsiveness ---
 custom_css = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap');
@@ -44,7 +46,7 @@ custom_css = """
     margin-bottom: 15px;
 }
 
-/* Section Header styling like image */
+/* Section Header styling */
 .section-heading {
     display: flex;
     align-items: center;
@@ -56,7 +58,7 @@ custom_css = """
     font-family: 'Chakra Petch', sans-serif;
 }
 
-/* Exact Button Styling from User Image */
+/* Custom Button Styling */
 div[data-testid="stButton"] > button, 
 div[data-testid="stDownloadButton"] > button {
     background-color: #ffffff !important;
@@ -83,7 +85,7 @@ div[data-testid="stDownloadButton"] > button:hover {
     box-shadow: 0 2px 5px rgba(0,0,0,0.05) !important;
 }
 
-/* Expander custom matching style to look like a button */
+/* Expander custom matching style */
 div[data-testid="stExpander"] {
     background-color: #ffffff !important;
     border: 1px solid #cbd5e1 !important;
@@ -217,7 +219,7 @@ tr:hover td { background: #f8fafc; }
 
 .empty-state { text-align: center; color: #d97706; padding: 40px !important; font-size: 18px; font-weight: bold; }
 
-/* Responsive Media Queries for All Screen Sizes */
+/* Responsive Media Queries */
 @media (max-width: 900px) { 
     [data-testid="column"] { 
         min-width: 100% !important; 
@@ -242,61 +244,128 @@ st.markdown(custom_css, unsafe_allow_html=True)
 # =====================================================================
 SYSTEM_FILE_NAME = "system_generated_report.xlsx"
 
+
 @st.cache_data(ttl=30)
 def fetch_system_generated_data(file_path):
     if not os.path.exists(file_path):
-        # Demo data generator so app never crashes & download always works
-        demo_data = pd.DataFrame({
-            'Load ID': ['LD-9021', 'LD-9022', 'LD-9023', 'LD-9024', 'LD-9025'],
-            'Date': pd.date_range(start='2026-08-01', periods=5),
-            'Company': ['Logistics Co', 'Express Cargo', 'Fast Freight', 'Prime Carriers', 'Global Transit'],
-            'Origin': ['Chicago, IL', 'Dallas, TX', 'Atlanta, GA', 'Seattle, WA', 'Miami, FL'],
-            'Dest': ['Houston, TX', 'Denver, CO', 'New York, NY', 'Los Angeles, CA', 'Chicago, IL'],
-            'Equipment': ['Reefer', 'Vanol', 'Flatbed', 'Reefer', 'Vanol'],
-            'Distance': [1080, 800, 850, 1130, 1380],
-            'Net Profit': [450.00, 320.50, 610.00, 290.00, 520.00],
-            'Margin': [18.5, 14.2, 22.1, 12.8, 19.4]
-        })
+        # Demo data generator so app never crashes
+        demo_data = pd.DataFrame(
+            {
+                "Load ID": [
+                    "LD-9021",
+                    "LD-9022",
+                    "LD-9023",
+                    "LD-9024",
+                    "LD-9025",
+                ],
+                "Date": pd.date_range(start="2026-08-01", periods=5),
+                "Company": [
+                    "Logistics Co",
+                    "Express Cargo",
+                    "Fast Freight",
+                    "Prime Carriers",
+                    "Global Transit",
+                ],
+                "Origin": [
+                    "Chicago, IL",
+                    "Dallas, TX",
+                    "Atlanta, GA",
+                    "Seattle, WA",
+                    "Miami, FL",
+                ],
+                "Dest": [
+                    "Houston, TX",
+                    "Denver, CO",
+                    "New York, NY",
+                    "Los Angeles, CA",
+                    "Chicago, IL",
+                ],
+                "Equipment": ["Reefer", "Vanol", "Flatbed", "Reefer", "Vanol"],
+                "Distance": [1080, 800, 850, 1130, 1380],
+                "Net Profit": [450.00, 320.50, 610.00, 290.00, 520.00],
+                "Margin": [18.5, 14.2, 22.1, 12.8, 19.4],
+            }
+        )
         return demo_data
     try:
         df = pd.read_excel(file_path)
         data = pd.DataFrame()
-        data['Load ID'] = df.iloc[:, 0].astype(str)
-        data['Date'] = pd.to_datetime(df.iloc[:, 1], errors='coerce')
-        data['Company'] = df.iloc[:, 2].fillna("Unknown")
-        data['Origin'] = df.iloc[:, 3].fillna("")
-        data['Dest'] = df.iloc[:, 4].fillna("")
-        data['Equipment'] = df.iloc[:, 5].fillna("Standard").astype(str)
-        data['Distance'] = pd.to_numeric(df.iloc[:, 19].astype(str).str.replace(r'[^0-9.-]', '', regex=True), errors='coerce').fillna(0)
-        data['Net Profit'] = pd.to_numeric(df.iloc[:, 27].astype(str).str.replace(r'[^0-9.-]', '', regex=True), errors='coerce').fillna(0)
-        data['Margin'] = pd.to_numeric(df.iloc[:, 28].astype(str).str.replace(r'[^0-9.-]', '', regex=True), errors='coerce').fillna(0)
-        
-        return data.dropna(subset=['Date'])
+        data["Load ID"] = df.iloc[:, 0].astype(str)
+        data["Date"] = pd.to_datetime(df.iloc[:, 1], errors="coerce")
+        data["Company"] = df.iloc[:, 2].fillna("Unknown")
+        data["Origin"] = df.iloc[:, 3].fillna("")
+        data["Dest"] = df.iloc[:, 4].fillna("")
+        data["Equipment"] = df.iloc[:, 5].fillna("Standard").astype(str)
+        data["Distance"] = (
+            pd.to_numeric(
+                df.iloc[:, 19]
+                .astype(str)
+                .str.replace(r"[^0-9.-]", "", regex=True),
+                errors="coerce",
+            )
+            .fillna(0)
+        )
+        data["Net Profit"] = (
+            pd.to_numeric(
+                df.iloc[:, 27]
+                .astype(str)
+                .str.replace(r"[^0-9.-]", "", regex=True),
+                errors="coerce",
+            )
+            .fillna(0)
+        )
+        data["Margin"] = (
+            pd.to_numeric(
+                df.iloc[:, 28]
+                .astype(str)
+                .str.replace(r"[^0-9.-]", "", regex=True),
+                errors="coerce",
+            )
+            .fillna(0)
+        )
+
+        return data.dropna(subset=["Date"])
     except Exception as e:
         st.error(f"Error Processing Data File: {e}")
         return None
 
+
 df = fetch_system_generated_data(SYSTEM_FILE_NAME)
 
-# Prepare Excel Bytes for Download Button
-def get_excel_bytes(dataframe):
-    output = io.BytesIO()
-    with pd.ExcelWriter(output, engine='openpyxl') as writer:
-        dataframe.to_excel(writer, index=False, sheet_name='Load_Ranking')
-    return output.getvalue()
 
-excel_bytes = get_excel_bytes(df) if df is not None else b""
+# Safe Excel export generator with fallback
+def get_excel_bytes(dataframe):
+    if dataframe is None or dataframe.empty:
+        return b""
+
+    output = io.BytesIO()
+    try:
+        with pd.ExcelWriter(output, engine="openpyxl") as writer:
+            dataframe.to_excel(writer, index=False, sheet_name="Load_Ranking")
+        return output.getvalue()
+    except ModuleNotFoundError:
+        # Graceful fallback to CSV bytes if openpyxl is not installed
+        return dataframe.to_csv(index=False).encode("utf-8")
+    except Exception as e:
+        st.error(f"Excel Generation Error: {e}")
+        return b""
+
+
+excel_bytes = get_excel_bytes(df)
 
 # =====================================================================
-# TOP SECTION: Document & Data Operations (Exact Image Layout)
+# TOP SECTION: Document & Data Operations
 # =====================================================================
 st.markdown('<div class="top-divider"></div>', unsafe_allow_html=True)
 
-st.markdown("""
+st.markdown(
+    """
 <div class="section-heading">
     <span>📥</span> Document & Data Operations: Reports & Excel Export
 </div>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
 btn_col1, btn_col2, btn_col3, btn_col4 = st.columns(4)
 
@@ -310,12 +379,18 @@ with btn_col2:
         data=excel_bytes,
         file_name="Final_Load_Ranking.xlsx",
         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        use_container_width=True
+        use_container_width=True,
     )
 
 with btn_col3:
-    btn_label = "📈 Visual Analytics" if not st.session_state.show_dashboard else "👁️ Hide Analytics"
-    if st.button(btn_label, use_container_width=True, on_click=toggle_dashboard):
+    btn_label = (
+        "📈 Visual Analytics"
+        if not st.session_state.show_dashboard
+        else "👁️ Hide Analytics"
+    )
+    if st.button(
+        btn_label, use_container_width=True, on_click=toggle_dashboard
+    ):
         pass
 
 with btn_col4:
@@ -330,45 +405,91 @@ st.markdown("<br>", unsafe_allow_html=True)
 # DASHBOARD VISUALIZATION
 # =====================================================================
 if st.session_state.show_dashboard:
-    
-    st.markdown("""
+    st.markdown(
+        """
     <div class="dashboard">
         <div class="header">
             <h1>SYSTEM INTELLIGENCE <span class="title-pipe">|</span><span>30-SEC LOAD RANKING</span></h1>
         </div>
-    """, unsafe_allow_html=True)
+    """,
+        unsafe_allow_html=True,
+    )
 
     if df is None or df.empty:
-        st.warning(f"⚠️ System file '{SYSTEM_FILE_NAME}' is empty or not found.")
+        st.warning(
+            f"⚠️ System file '{SYSTEM_FILE_NAME}' is empty or not found."
+        )
         st.markdown("</div>", unsafe_allow_html=True)
     else:
         col1, col2, col3, col4, col5 = st.columns(5)
-        years = ['All'] + sorted(df['Date'].dt.year.unique().astype(int).astype(str).tolist())
+        years = ["All"] + sorted(
+            df["Date"].dt.year.unique().astype(int).astype(str).tolist()
+        )
         selected_year = col1.selectbox("📅 Year", years, index=0)
-        months_map = {'All': -1, 'Jan': 1, 'Feb': 2, 'Mar': 3, 'Apr': 4, 'May': 5, 'Jun': 6, 'Jul': 7, 'Aug': 8, 'Sep': 9, 'Oct': 10, 'Nov': 11, 'Dec': 12}
-        selected_month = col2.selectbox("📅 Month", list(months_map.keys()), index=0)
-        selected_week = col3.selectbox("📅 Week", ['All', 'W1', 'W2', 'W3', 'W4'], index=0)
-        days = ['All'] + [str(i) for i in range(1, 32)]
+
+        months_map = {
+            "All": -1,
+            "Jan": 1,
+            "Feb": 2,
+            "Mar": 3,
+            "Apr": 4,
+            "May": 5,
+            "Jun": 6,
+            "Jul": 7,
+            "Aug": 8,
+            "Sep": 9,
+            "Oct": 10,
+            "Nov": 11,
+            "Dec": 12,
+        }
+        selected_month = col2.selectbox(
+            "📅 Month", list(months_map.keys()), index=0
+        )
+        selected_week = col3.selectbox(
+            "📅 Week", ["All", "W1", "W2", "W3", "W4"], index=0
+        )
+
+        days = ["All"] + [str(i) for i in range(1, 32)]
         selected_day = col4.selectbox("📅 Day", days, index=0)
-        equip_types = ['All'] + sorted(df['Equipment'].unique().tolist())
-        selected_equip = col5.selectbox("🚛 Equipment Type", equip_types, index=0)
+
+        equip_types = ["All"] + sorted(df["Equipment"].unique().tolist())
+        selected_equip = col5.selectbox(
+            "🚛 Equipment Type", equip_types, index=0
+        )
 
         filtered = df.copy()
-        if selected_year != 'All': filtered = filtered[filtered['Date'].dt.year == int(selected_year)]
-        if selected_month != 'All': filtered = filtered[filtered['Date'].dt.month == months_map[selected_month]]
-        if selected_week != 'All':
-            if selected_week == 'W1': filtered = filtered[filtered['Date'].dt.day <= 7]
-            elif selected_week == 'W2': filtered = filtered[(filtered['Date'].dt.day > 7) & (filtered['Date'].dt.day <= 14)]
-            elif selected_week == 'W3': filtered = filtered[(filtered['Date'].dt.day > 14) & (filtered['Date'].dt.day <= 21)]
-            else: filtered = filtered[filtered['Date'].dt.day > 21]
-        if selected_day != 'All': filtered = filtered[filtered['Date'].dt.day == int(selected_day)]
-        if selected_equip != 'All': filtered = filtered[filtered['Equipment'] == selected_equip]
+        if selected_year != "All":
+            filtered = filtered[filtered["Date"].dt.year == int(selected_year)]
+        if selected_month != "All":
+            filtered = filtered[
+                filtered["Date"].dt.month == months_map[selected_month]
+            ]
+        if selected_week != "All":
+            if selected_week == "W1":
+                filtered = filtered[filtered["Date"].dt.day <= 7]
+            elif selected_week == "W2":
+                filtered = filtered[
+                    (filtered["Date"].dt.day > 7)
+                    & (filtered["Date"].dt.day <= 14)
+                ]
+            elif selected_week == "W3":
+                filtered = filtered[
+                    (filtered["Date"].dt.day > 14)
+                    & (filtered["Date"].dt.day <= 21)
+                ]
+            else:
+                filtered = filtered[filtered["Date"].dt.day > 21]
+        if selected_day != "All":
+            filtered = filtered[filtered["Date"].dt.day == int(selected_day)]
+        if selected_equip != "All":
+            filtered = filtered[filtered["Equipment"] == selected_equip]
 
         total_loads = len(filtered)
-        avg_profit = filtered['Net Profit'].mean() if total_loads > 0 else 0
-        avg_margin = filtered['Margin'].mean() if total_loads > 0 else 0
+        avg_profit = filtered["Net Profit"].mean() if total_loads > 0 else 0
+        avg_margin = filtered["Margin"].mean() if total_loads > 0 else 0
 
-        st.markdown(f"""
+        st.markdown(
+            f"""
         <div class="top-bar">
             <div class="stats-row">
                 <div class="stat-card card-loads"><div class="val">{total_loads}</div><div class="lbl">Total Ranked Loads</div></div>
@@ -376,17 +497,27 @@ if st.session_state.show_dashboard:
                 <div class="stat-card card-margin"><div class="val" style="color: #ca8a04;">{avg_margin:,.1f}%</div><div class="lbl">Avg Margin</div></div>
             </div>
         </div>
-        """, unsafe_allow_html=True)
+        """,
+            unsafe_allow_html=True,
+        )
 
         if total_loads > 0:
             html = '<div class="table-container"><table>'
-            html += '<thead><tr><th>Load ID</th><th>Date</th><th>Origin &rarr; Dest</th><th>Dist. (mi)</th><th>Equip</th><th>Est. Profit</th><th>Margin</th></tr></thead><tbody>'
-            
+            html += "<thead><tr><th>Load ID</th><th>Date</th><th>Origin &rarr; Dest</th><th>Dist. (mi)</th><th>Equip</th><th>Est. Profit</th><th>Margin</th></tr></thead><tbody>"
+
             for _, row in filtered.iterrows():
-                origin, dest = str(row['Origin']), str(row['Dest'])
-                route = f"{origin[:15]}... &rarr; {dest[:15]}..." if len(origin) > 15 else f"{origin} &rarr; {dest}"
-                profit_class = "profit-shining" if row['Net Profit'] > avg_profit and row['Net Profit'] > 0 else ""
-                
+                origin, dest = str(row["Origin"]), str(row["Dest"])
+                route = (
+                    f"{origin[:15]}... &rarr; {dest[:15]}..."
+                    if len(origin) > 15
+                    else f"{origin} &rarr; {dest}"
+                )
+                profit_class = (
+                    "profit-shining"
+                    if row["Net Profit"] > avg_profit and row["Net Profit"] > 0
+                    else ""
+                )
+
                 html += f"""
                 <tr>
                     <td style="color:#0284c7; font-weight:700;">{row['Load ID']}</td>
@@ -398,9 +529,12 @@ if st.session_state.show_dashboard:
                     <td style="color:#ca8a04; font-weight:700;">{row['Margin']:.1f}%</td>
                 </tr>
                 """
-            html += '</tbody></table></div>'
+            html += "</tbody></table></div>"
             st.markdown(html, unsafe_allow_html=True)
         else:
-            st.markdown('<div class="table-container empty-state">No matching loads found. Adjust filters.</div>', unsafe_allow_html=True)
+            st.markdown(
+                '<div class="table-container empty-state">No matching loads found. Adjust filters.</div>',
+                unsafe_allow_html=True,
+            )
 
     st.markdown("</div>", unsafe_allow_html=True)
