@@ -19,10 +19,18 @@ def toggle_dashboard():
     st.session_state.show_dashboard = not st.session_state.show_dashboard
 
 
-# --- Custom CSS: Clean White Theme & Full Responsiveness ---
+# --- Custom CSS: Complete UI Styling & Logo Removal ---
 custom_css = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap');
+
+/* Hide Streamlit Default Elements & Logo */
+#MainMenu {visibility: hidden;}
+footer {visibility: hidden;}
+header {visibility: hidden;}
+[data-testid="stHeader"] {display: none !important;}
+[data-testid="stToolbar"] {display: none !important;}
+.stAppHeader {display: none !important;}
 
 /* Global Container Setup - Clean White Theme */
 [data-testid="stAppViewContainer"] {
@@ -42,7 +50,7 @@ custom_css = """
 /* Top Horizontal Divider Line */
 .top-divider {
     border-top: 1px solid #e2e8f0;
-    margin-top: 10px;
+    margin-top: 5px;
     margin-bottom: 15px;
 }
 
@@ -66,7 +74,7 @@ div[data-testid="stDownloadButton"] > button {
     color: #1e293b !important;
     font-family: 'Chakra Petch', sans-serif !important;
     font-weight: 600 !important;
-    font-size: 14px !important;
+    font-size: 13px !important;
     border-radius: 8px !important;
     height: 44px !important;
     width: 100% !important;
@@ -97,7 +105,7 @@ div[data-testid="stExpander"] > details > summary {
     background-color: #ffffff !important;
     padding: 10px 14px !important;
     font-family: 'Chakra Petch', sans-serif !important;
-    font-size: 14px !important;
+    font-size: 13px !important;
     font-weight: 600 !important;
     color: #1e293b !important;
     border-radius: 8px !important;
@@ -112,7 +120,7 @@ div[data-testid="stExpander"] > details > summary:hover {
 .dashboard { 
     width: 100%; 
     max-width: 100%; 
-    margin: 20px auto 0 auto; 
+    margin: 15px auto 0 auto; 
     background: #ffffff; 
     border: 1px solid #e2e8f0; 
     border-radius: 12px; 
@@ -163,18 +171,18 @@ div[data-testid="stExpander"] > details > summary:hover {
     padding: 15px; 
     border-radius: 8px; 
     text-align: center; 
-    flex: 1 1 180px; 
+    flex: 1 1 160px; 
     border: 1px solid #cbd5e1; 
     box-shadow: 0 1px 3px rgba(0,0,0,0.03);
-    min-width: 130px; 
+    min-width: 120px; 
 }
 .stat-card .val { 
-    font-size: clamp(22px, 1.8vw, 34px); 
+    font-size: clamp(20px, 1.6vw, 32px); 
     font-weight: 700; 
     color: #0f172a; 
 }
 .stat-card .lbl { 
-    font-size: clamp(11px, 0.85vw, 15px); 
+    font-size: clamp(10px, 0.8vw, 14px); 
     color: #64748b; 
     text-transform: uppercase; 
     margin-top: 6px; 
@@ -192,12 +200,12 @@ div[data-testid="stExpander"] > details > summary:hover {
 table { 
     width: 100%; 
     border-collapse: collapse; 
-    min-width: 750px; 
+    min-width: 800px; 
 }
 th { 
     text-align: left; 
     color: #0f172a; 
-    font-size: clamp(13px, 0.9vw, 16px); 
+    font-size: clamp(12px, 0.85vw, 15px); 
     padding: 14px; 
     border-bottom: 2px solid #cbd5e1; 
     position: sticky; 
@@ -209,7 +217,7 @@ th {
 td { 
     padding: 12px 10px; 
     border-bottom: 1px solid #e2e8f0; 
-    font-size: clamp(13px, 0.85vw, 15px); 
+    font-size: clamp(12px, 0.8vw, 14px); 
     color: #334155;
     background: #ffffff;
     font-weight: 500;
@@ -219,7 +227,6 @@ tr:hover td { background: #f8fafc; }
 
 .empty-state { text-align: center; color: #d97706; padding: 40px !important; font-size: 18px; font-weight: bold; }
 
-/* Responsive Media Queries */
 @media (max-width: 900px) { 
     [data-testid="column"] { 
         min-width: 100% !important; 
@@ -228,19 +235,13 @@ tr:hover td { background: #f8fafc; }
     } 
     .title-pipe { display: none; } 
     .header h1 { font-size: 18px; line-height: 1.3; } 
-    div[data-testid="stButton"] > button { height: 48px !important; font-size: 15px !important; }
-}
-
-@media (min-width: 1800px) {
-    .dashboard { padding: 35px; }
-    div[data-testid="stButton"] > button { height: 50px !important; font-size: 16px !important; }
 }
 </style>
 """
 st.markdown(custom_css, unsafe_allow_html=True)
 
 # =====================================================================
-# BACKGROUND SYSTEM DATA LOADER & EXCEL GENERATOR
+# SYSTEM DATA LOADER & EXCEL GENERATOR
 # =====================================================================
 SYSTEM_FILE_NAME = "system_generated_report.xlsx"
 
@@ -248,7 +249,7 @@ SYSTEM_FILE_NAME = "system_generated_report.xlsx"
 @st.cache_data(ttl=30)
 def fetch_system_generated_data(file_path):
     if not os.path.exists(file_path):
-        # Demo data generator so app never crashes
+        # Demo data generator
         demo_data = pd.DataFrame(
             {
                 "Load ID": [
@@ -284,6 +285,7 @@ def fetch_system_generated_data(file_path):
                 "Distance": [1080, 800, 850, 1130, 1380],
                 "Net Profit": [450.00, 320.50, 610.00, 290.00, 520.00],
                 "Margin": [18.5, 14.2, 22.1, 12.8, 19.4],
+                "Predictive Score": [92.4, 88.1, 95.0, 79.2, 91.5],
             }
         )
         return demo_data
@@ -324,6 +326,19 @@ def fetch_system_generated_data(file_path):
             .fillna(0)
         )
 
+        if df.shape[1] > 29:
+            data["Predictive Score"] = (
+                pd.to_numeric(
+                    df.iloc[:, 29]
+                    .astype(str)
+                    .str.replace(r"[^0-9.-]", "", regex=True),
+                    errors="coerce",
+                )
+                .fillna(85.0)
+            )
+        else:
+            data["Predictive Score"] = 85.0
+
         return data.dropna(subset=["Date"])
     except Exception as e:
         st.error(f"Error Processing Data File: {e}")
@@ -333,7 +348,6 @@ def fetch_system_generated_data(file_path):
 df = fetch_system_generated_data(SYSTEM_FILE_NAME)
 
 
-# Safe Excel export generator with fallback
 def get_excel_bytes(dataframe):
     if dataframe is None or dataframe.empty:
         return b""
@@ -344,7 +358,6 @@ def get_excel_bytes(dataframe):
             dataframe.to_excel(writer, index=False, sheet_name="Load_Ranking")
         return output.getvalue()
     except ModuleNotFoundError:
-        # Graceful fallback to CSV bytes if openpyxl is not installed
         return dataframe.to_csv(index=False).encode("utf-8")
     except Exception as e:
         st.error(f"Excel Generation Error: {e}")
@@ -367,7 +380,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-btn_col1, btn_col2, btn_col3, btn_col4 = st.columns(4)
+btn_col1, btn_col2, btn_col3, btn_col4, btn_col5 = st.columns(5)
 
 with btn_col1:
     if st.button("📥 Bargaining PDF", use_container_width=True):
@@ -383,6 +396,11 @@ with btn_col2:
     )
 
 with btn_col3:
+    if st.button("⚡ 30-Sec Load Ranking", use_container_width=True):
+        st.session_state.show_dashboard = True
+        st.success("30-Sec Load Ranking Generated!")
+
+with btn_col4:
     btn_label = (
         "📈 Visual Analytics"
         if not st.session_state.show_dashboard
@@ -393,7 +411,7 @@ with btn_col3:
     ):
         pass
 
-with btn_col4:
+with btn_col5:
     with st.expander("✉️ Send Summary via SI"):
         st.text_input("Enter Email Address:", placeholder="admin@sysintel.com")
         if st.button("Submit & Send", use_container_width=True):
@@ -487,6 +505,9 @@ if st.session_state.show_dashboard:
         total_loads = len(filtered)
         avg_profit = filtered["Net Profit"].mean() if total_loads > 0 else 0
         avg_margin = filtered["Margin"].mean() if total_loads > 0 else 0
+        avg_score = (
+            filtered["Predictive Score"].mean() if total_loads > 0 else 0
+        )
 
         st.markdown(
             f"""
@@ -495,6 +516,7 @@ if st.session_state.show_dashboard:
                 <div class="stat-card card-loads"><div class="val">{total_loads}</div><div class="lbl">Total Ranked Loads</div></div>
                 <div class="stat-card card-profit"><div class="val" style="color: #16a34a;">${avg_profit:,.2f}</div><div class="lbl">Avg Estimated Profit</div></div>
                 <div class="stat-card card-margin"><div class="val" style="color: #ca8a04;">{avg_margin:,.1f}%</div><div class="lbl">Avg Margin</div></div>
+                <div class="stat-card card-score"><div class="val" style="color: #2563eb;">{avg_score:,.1f}</div><div class="lbl">Predictive Score</div></div>
             </div>
         </div>
         """,
@@ -503,7 +525,7 @@ if st.session_state.show_dashboard:
 
         if total_loads > 0:
             html = '<div class="table-container"><table>'
-            html += "<thead><tr><th>Load ID</th><th>Date</th><th>Origin &rarr; Dest</th><th>Dist. (mi)</th><th>Equip</th><th>Est. Profit</th><th>Margin</th></tr></thead><tbody>"
+            html += "<thead><tr><th>Load ID</th><th>Date</th><th>Origin &rarr; Dest</th><th>Dist. (mi)</th><th>Equip</th><th>Est. Profit</th><th>Margin</th><th>Predictive Score</th></tr></thead><tbody>"
 
             for _, row in filtered.iterrows():
                 origin, dest = str(row["Origin"]), str(row["Dest"])
@@ -527,6 +549,7 @@ if st.session_state.show_dashboard:
                     <td style="color:#7c3aed; font-weight:600;">{row['Equipment']}</td>
                     <td class="{profit_class}">${row['Net Profit']:,.2f}</td>
                     <td style="color:#ca8a04; font-weight:700;">{row['Margin']:.1f}%</td>
+                    <td style="color:#2563eb; font-weight:700;">{row['Predictive Score']:.1f}</td>
                 </tr>
                 """
             html += "</tbody></table></div>"
